@@ -1,8 +1,8 @@
 import {randomBytes} from 'node:crypto';
-import 'dotenv/config';
+import {requireEnvVar} from "./env.js";
 
 export const BASE_URL = 'https://www.saucedemo.com/';
-export const PASSWORD = process.env.SAUCE_PASSWORD!;
+export const PASSWORD = requireEnvVar('SAUCE_PASSWORD')!;
 export type UserRole = 'standard_user' | 'locked_out_user' | 'problem_user';
 export type SortOption = 'az' | 'za' | 'lohi' | 'hilo';
 

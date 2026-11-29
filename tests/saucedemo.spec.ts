@@ -81,17 +81,13 @@ test.describe('Inventory for standard user', () => {
                                                             }) => {
             const productName = 'Sauce Labs Backpack';
             const product = inventoryPage.product(productName);
-            const productDetailsBeforeOrder: ProductDetails = {
-                name: productName,
-                price: parsePrice(await product.price.innerText()),
-                description: await product.description.innerText()
-            }
+            const productDetailsBeforeOrder: ProductDetails = await inventoryPage.product(productName).getDetails();
             await product.addToCart();
             await inventoryPage.openCart();
 
             await expect(page).toHaveURL(/cart/);
             expect(await cartPage.product(productName).getDetails()).toEqual(productDetailsBeforeOrder)
-            await expect(cartPage.itemQuantity).toHaveText('1');
+            await expect(cartPage.product(productName).quantity).toHaveText('1');
             await cartPage.goToCheckout();
 
             await expect(page).toHaveURL(/checkout-step-one/);
@@ -100,7 +96,7 @@ test.describe('Inventory for standard user', () => {
 
             await expect(page).toHaveURL(/checkout-step-two/);
             expect(await checkoutStepTwoPage.product(productName).getDetails()).toEqual(productDetailsBeforeOrder)
-            await expect(checkoutStepTwoPage.itemQuantity).toHaveText('1');
+            await expect(checkoutStepTwoPage.product(productName).quantity).toHaveText('1');
             const actualSubTotal = parsePrice(await checkoutStepTwoPage.subTotal.innerText());
             const expectedTax = actualSubTotal * TAX_RATE;
             expect(actualSubTotal).toBe(productDetailsBeforeOrder.price)

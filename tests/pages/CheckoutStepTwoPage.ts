@@ -1,16 +1,10 @@
 import {type Page, type Locator} from '@playwright/test';
 import {ProductCard} from "../components/ProductCard.js";
 import {SELECTORS} from "../components/selectors.js";
-
-class CheckoutStepTwoItem extends ProductCard {
-}
+import {CartItem} from "../components/CartItem.js";
 
 export class CheckoutStepTwoPage {
     constructor(private readonly page: Page) {
-    }
-
-    get itemQuantity(): Locator {
-        return this.page.locator(SELECTORS.itemQuantity);
     }
 
     get subTotal(): Locator {
@@ -33,11 +27,11 @@ export class CheckoutStepTwoPage {
         await this.finishButton.click();
     }
 
-    product(name: string): CheckoutStepTwoItem {
+    product(name: string): CartItem {
         const root = this.page
             .locator(SELECTORS.item)
             .filter({hasText: name});
 
-        return new CheckoutStepTwoItem(root);
+        return new CartItem(root);
     }
 }

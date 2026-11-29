@@ -1,16 +1,9 @@
 import {type Page, type Locator} from '@playwright/test';
 import {SELECTORS} from "../components/selectors.js";
-import {ProductCard} from "../components/ProductCard.js";
-
-class CartItem extends ProductCard {
-}
+import {CartItem} from "../components/CartItem.js";
 
 export class CartPage {
     constructor(private readonly page: Page) {
-    }
-
-    get itemQuantity(): Locator {
-        return this.page.locator(SELECTORS.itemQuantity);
     }
 
     get checkoutButton(): Locator {
