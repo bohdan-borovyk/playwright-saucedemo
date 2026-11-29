@@ -3,7 +3,6 @@ import {SELECTORS} from "../components/selectors.js";
 import {ProductCard} from "../components/ProductCard.js";
 
 class CartItem extends ProductCard {
-
 }
 
 export class CartPage {
@@ -14,12 +13,12 @@ export class CartPage {
         return this.page.locator(SELECTORS.itemQuantity);
     }
 
-    get checkout(): Locator {
+    get checkoutButton(): Locator {
         return this.page.locator('[data-test="checkout"]');
     }
 
     async goToCheckout() {
-        await this.checkout.click();
+        await this.checkoutButton.click();
     }
 
     product(name: string): CartItem {
@@ -29,5 +28,4 @@ export class CartPage {
 
         return new CartItem(root);
     }
-
 }

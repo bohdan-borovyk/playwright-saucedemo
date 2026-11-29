@@ -1,8 +1,16 @@
 import {type Locator} from '@playwright/test';
 import {SELECTORS} from "./selectors.js";
+import {parsePrice} from "../utils/price.js";
+
+export interface ProductDetails {
+    name: string,
+    price: number,
+    description: string
+}
 
 export class ProductCard {
-    constructor(protected readonly root: Locator) {}
+    constructor(protected readonly root: Locator) {
+    }
 
     get name(): Locator {
         return this.root.locator(SELECTORS.itemName);
@@ -16,4 +24,11 @@ export class ProductCard {
         return this.root.locator('[data-test="inventory-item-desc"]');
     }
 
+    async getDetails(): Promise<ProductDetails> {
+        return {
+            name: await this.name.innerText(),
+            price: parsePrice(await this.price.innerText()),
+            description: await this.description.innerText()
+        };
+    }
 }

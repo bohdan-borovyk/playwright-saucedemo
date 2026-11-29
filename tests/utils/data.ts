@@ -6,7 +6,13 @@ export const PASSWORD = process.env.SAUCE_PASSWORD!;
 export type UserRole = 'standard_user' | 'locked_out_user' | 'problem_user';
 export type SortOption = 'az' | 'za' | 'lohi' | 'hilo';
 
-export function generateUser() {
+export interface CheckoutData {
+    firstName: string,
+    lastName: string,
+    postalCode: string
+}
+
+export function generateUser(): CheckoutData {
     const firstName = randomBytes(8).toString('hex');
     const lastName = randomBytes(8).toString('hex');
     const postalCode = String(Math.floor(100000 + Math.random() * 900000));

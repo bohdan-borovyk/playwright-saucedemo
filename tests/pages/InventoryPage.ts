@@ -4,7 +4,6 @@ import {ProductCard} from "../components/ProductCard.js";
 import {type SortOption} from "../utils/data.js";
 
 class InventoryItem extends ProductCard {
-
     get addToCartButton(): Locator {
         return this.root.getByRole('button', {name: 'Add to cart'});
     }
@@ -19,7 +18,6 @@ class InventoryItem extends ProductCard {
 }
 
 export class InventoryPage {
-
     constructor(private readonly page: Page) {
     }
 
@@ -74,5 +72,4 @@ export class InventoryPage {
 
         return new InventoryItem(root);
     }
-
 }

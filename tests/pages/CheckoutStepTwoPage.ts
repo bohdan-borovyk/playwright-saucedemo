@@ -1,13 +1,11 @@
-import { type Page, type Locator} from '@playwright/test';
+import {type Page, type Locator} from '@playwright/test';
 import {ProductCard} from "../components/ProductCard.js";
 import {SELECTORS} from "../components/selectors.js";
 
 class CheckoutStepTwoItem extends ProductCard {
-
 }
 
 export class CheckoutStepTwoPage {
-
     constructor(private readonly page: Page) {
     }
 
@@ -31,8 +29,8 @@ export class CheckoutStepTwoPage {
         return this.page.locator('[data-test="finish"]');
     }
 
-    async finishOrder () {
-        return this.finishButton.click();
+    async finishOrder() {
+        await this.finishButton.click();
     }
 
     product(name: string): CheckoutStepTwoItem {
@@ -42,5 +40,4 @@ export class CheckoutStepTwoPage {
 
         return new CheckoutStepTwoItem(root);
     }
-
 }

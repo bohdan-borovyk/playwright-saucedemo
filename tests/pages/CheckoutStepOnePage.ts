@@ -1,14 +1,15 @@
 import {type Page, type Locator} from '@playwright/test';
+import type {CheckoutData} from "../utils/data.js";
 
 export class CheckoutStepOnePage {
     constructor(private readonly page: Page) {
     }
 
-    get firstname(): Locator {
+    get firstName(): Locator {
         return this.page.locator('[data-test="firstName"]');
     }
 
-    get lastname(): Locator {
+    get lastName(): Locator {
         return this.page.locator('[data-test="lastName"]');
     }
 
@@ -16,16 +17,16 @@ export class CheckoutStepOnePage {
         return this.page.locator('[data-test="postalCode"]');
     }
 
-    get continue(): Locator {
+    get continueButton(): Locator {
         return this.page.locator('[data-test="continue"]');
     }
 
-    async fillFirstname(value: string) {
-        await this.firstname.fill(value);
+    async fillFirstName(value: string) {
+        await this.firstName.fill(value);
     }
 
-    async fillLastname(value: string) {
-        await this.lastname.fill(value);
+    async fillLastName(value: string) {
+        await this.lastName.fill(value);
     }
 
     async fillPostalCode(value: string) {
@@ -33,7 +34,12 @@ export class CheckoutStepOnePage {
     }
 
     async continueToOverview() {
-        await this.continue.click();
+        await this.continueButton.click();
     }
 
+    async fillInformation(user: CheckoutData) {
+        await this.fillFirstName(user.firstName);
+        await this.fillLastName(user.lastName);
+        await this.fillPostalCode(user.postalCode);
+    }
 }

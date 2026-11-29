@@ -2,7 +2,6 @@ import {type Page, type Locator} from '@playwright/test';
 import {BASE_URL, type UserRole} from '../utils/data.js';
 
 export class LoginPage {
-
     constructor(private readonly page: Page) {
     }
 
