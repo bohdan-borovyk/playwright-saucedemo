@@ -59,10 +59,13 @@ npx tsc --noEmit && npx playwright test
 
 ```text
 tests/
-├── components/
-├── pages/
-├── utils/
-└── saucedemo.spec.ts
+├── login.spec.ts
+├── inventory.spec.ts
+└── checkout.spec.ts
+components/
+fixtures/
+pages/
+utils/
 ```
 
 ## Status
