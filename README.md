@@ -25,7 +25,6 @@ npx playwright install
 Create a `.env` file in the project root:
 
 ```env
-SAUCE_USERNAME=standard_user
 SAUCE_PASSWORD=secret_sauce
 ```
 
