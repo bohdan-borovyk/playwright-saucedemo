@@ -1,10 +1,10 @@
 import {randomBytes} from 'node:crypto';
 import {requireEnvVar} from "./env.js";
 
-export const BASE_URL = 'https://www.saucedemo.com/';
-export const PASSWORD = requireEnvVar('SAUCE_PASSWORD')!;
-export type UserRole = 'standard_user' | 'locked_out_user' | 'problem_user';
 export type SortOption = 'az' | 'za' | 'lohi' | 'hilo';
+export const BASE_URL = 'https://www.saucedemo.com/';
+export const SAUCE_USER = requireEnvVar('SAUCE_USER');
+export const SAUCE_PASSWORD = requireEnvVar('SAUCE_PASSWORD');
 
 export interface CheckoutData {
     firstName: string,

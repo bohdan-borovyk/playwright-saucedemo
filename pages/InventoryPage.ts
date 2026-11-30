@@ -72,4 +72,17 @@ export class InventoryPage {
 
         return new InventoryItem(root);
     }
+
+    get menuButton(): Locator {
+        return this.page.getByRole('button', {name: 'Open Menu',});
+    }
+
+    get logoutButton(): Locator {
+        return this.page.getByRole('button', {name: 'Logout',});
+    }
+
+    async logout(): Promise<void> {
+        await this.menuButton.click();
+        await this.logoutButton.click();
+    }
 }

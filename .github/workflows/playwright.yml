@@ -1,13 +1,22 @@
 name: Playwright Tests
 
 on:
-  push:
-    branches: [main]
-
   pull_request:
     branches: [main]
 
+  schedule:
+    - cron: '0 7 * * *'
+
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Test suite to run'
+        required: true
+        default: regression
+        type: choice
+        options:
+          - smoke
+          - regression
 
 jobs:
   test:
@@ -34,8 +43,14 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Run Playwright tests
-        run: npx playwright test
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.suite }}" = "smoke" ]; then
+            npx playwright test --grep @smoke
+          else
+            npx playwright test --grep @regression
+          fi
         env:
+          SAUCE_USER: ${{ secrets.SAUCE_USER }}
           SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
 
       - name: Upload Playwright report
