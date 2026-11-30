@@ -17,6 +17,7 @@ on:
         options:
           - smoke
           - regression
+          - visual
 
 jobs:
   test:
@@ -44,8 +45,18 @@ jobs:
 
       - name: Run Playwright tests
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.suite }}" = "smoke" ]; then
-            npx playwright test --grep @smoke
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            case "${{ inputs.suite }}" in
+              smoke)
+                npx playwright test --grep @smoke
+                ;;
+              visual)
+                npx playwright test --grep @visual
+                ;;
+              regression)
+                npx playwright test --grep @regression
+                ;;
+            esac
           else
             npx playwright test --grep @regression
           fi
