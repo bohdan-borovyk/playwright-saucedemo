@@ -3,13 +3,6 @@ import {SAUCE_USER, SAUCE_PASSWORD} from '../utils/data.js';
 
 test.describe('Login page', {tag: ['@regression']}, () => {
         test.describe('UI', () => {
-            test('Login page visual regression',
-                {tag: '@visual'},
-                async ({page, loginPage}) => {
-                    await loginPage.open();
-
-                    await expect(page).toHaveScreenshot('login-page.png', {animations: 'disabled'});
-                });
             test('Login form is empty initially',
                 async ({loginPage}) => {
                     await loginPage.open();
@@ -54,7 +47,7 @@ test.describe('Login page', {tag: ['@regression']}, () => {
                     await loginPage.login(SAUCE_USER, SAUCE_PASSWORD);
 
                     await expect(page).toHaveURL(/inventory/)
-                    await expect(inventoryPage.pageTitle).toHaveText('Products');
+                    await expect(inventoryPage.title).toHaveText('Products');
                 });
             test('Logs in standard user with Enter key',
                 async ({page, loginPage, inventoryPage}) => {
@@ -62,24 +55,23 @@ test.describe('Login page', {tag: ['@regression']}, () => {
 
                     await loginPage.fillUsername(SAUCE_USER);
                     await loginPage.fillPassword(SAUCE_PASSWORD);
-                    await loginPage.password.press('Enter')
+                    await loginPage.submitWithEnter();
 
                     await expect(page).toHaveURL(/inventory/)
-                    await expect(inventoryPage.pageTitle).toHaveText('Products');
+                    await expect(inventoryPage.title).toHaveText('Products');
                 });
             test('Preserves authenticated session after page reload',
                 async ({page, loginPage, inventoryPage}) => {
                     await loginPage.login(SAUCE_USER, SAUCE_PASSWORD);
 
                     await expect(page).toHaveURL(/inventory/);
-                    await expect(inventoryPage.pageTitle).toHaveText('Products');
+                    await expect(inventoryPage.title).toHaveText('Products');
 
                     await page.reload();
 
                     await expect(page).toHaveURL(/inventory/);
-                    await expect(inventoryPage.pageTitle).toHaveText('Products');
-                }
-            );
+                    await expect(inventoryPage.title).toHaveText('Products');
+                });
             test('Rejects unknown username',
                 async ({loginPage}) => {
                     await loginPage.login('unknownUser', SAUCE_PASSWORD);
@@ -120,7 +112,7 @@ test.describe('Login page', {tag: ['@regression']}, () => {
                 async ({loginPage}) => {
                     await loginPage.open();
 
-                    await loginPage.submit();
+                    await loginPage.submitWithButton();
 
                     await expect(loginPage.errorMessage).toBeVisible();
                     await expect(loginPage.errorMessage).toHaveText('Epic sadface: Username is required');
@@ -131,7 +123,7 @@ test.describe('Login page', {tag: ['@regression']}, () => {
 
                     await loginPage.fillUsername(SAUCE_USER);
 
-                    await loginPage.submit();
+                    await loginPage.submitWithButton();
 
                     await expect(loginPage.errorMessage).toBeVisible();
                     await expect(loginPage.errorMessage).toHaveText('Epic sadface: Password is required');
@@ -142,7 +134,7 @@ test.describe('Login page', {tag: ['@regression']}, () => {
 
                     await loginPage.fillPassword(SAUCE_PASSWORD);
 
-                    await loginPage.submit();
+                    await loginPage.submitWithButton();
 
                     await expect(loginPage.errorMessage).toBeVisible();
                     await expect(loginPage.errorMessage).toHaveText('Epic sadface: Username is required');
@@ -181,7 +173,7 @@ test.describe('Login page', {tag: ['@regression']}, () => {
                     await loginPage.login(SAUCE_USER, SAUCE_PASSWORD);
 
                     await expect(page).toHaveURL(/inventory/)
-                    await expect(inventoryPage.pageTitle).toHaveText('Products');
+                    await expect(inventoryPage.title).toHaveText('Products');
 
                     await inventoryPage.logout();
 
@@ -210,6 +202,22 @@ test.describe('Login page', {tag: ['@regression']}, () => {
                         await expect(loginPage.errorMessage).toHaveText(`Epic sadface: You can only access '${path}' when you are logged in.`);
                     });
             }
+        });
+        test.describe('Visual regression', {tag: '@visual'}, () => {
+            test('Login page visual regression',
+                async ({page, loginPage}) => {
+                    await loginPage.open();
+
+                    await expect(page).toHaveScreenshot('login-page.png', {animations: 'disabled'});
+                });
+            test('Login error visual regression',
+                async ({page, loginPage}) => {
+                    await loginPage.open();
+
+                    await loginPage.submitWithButton();
+
+                    await expect(page).toHaveScreenshot('login-page-error.png', {animations: 'disabled'});
+                });
         });
     }
 )

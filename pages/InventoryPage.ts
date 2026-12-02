@@ -12,6 +12,10 @@ class InventoryItem extends ProductCard {
         return this.root.getByRole('button', {name: 'Remove'});
     }
 
+    get image(): Locator {
+        return this.root.locator('img');
+    }
+
     async addToCart() {
         await this.addToCartButton.click();
     }
@@ -21,16 +25,26 @@ export class InventoryPage {
     constructor(private readonly page: Page) {
     }
 
+    // Locators
+
+    get logo(): Locator {
+        return this.page.locator('.app_logo');
+    }
+
     get inventoryList(): Locator {
         return this.page.locator('[data-test="inventory-list"]');
     }
 
-    get pageTitle(): Locator {
+    get title(): Locator {
         return this.page.locator('[data-test="title"]');
     }
 
     get cartBadge(): Locator {
         return this.page.locator('[data-test="shopping-cart-badge"]');
+    }
+
+    get productItems(): Locator {
+        return this.page.locator(SELECTORS.item);
     }
 
     get productNames(): Locator {
@@ -49,9 +63,32 @@ export class InventoryPage {
         return this.page.locator('[data-test="shopping-cart-link"]');
     }
 
+    get menuButton(): Locator {
+        return this.page.getByRole('button', {name: 'Open Menu',});
+    }
+
+    get logoutButton(): Locator {
+        return this.page.getByRole('button', {name: 'Logout',});
+    }
+
+    // Navigation
+
+    async sortBy(value: SortOption) {
+        await this.sortSelect.selectOption(value);
+    }
+
+    async logout(): Promise<void> {
+        await this.menuButton.click();
+        await this.logoutButton.click();
+    }
+
+    // Actions
+
     async openCart() {
         await this.cartLink.click();
     }
+
+    // Data queries
 
     async getProductNames(): Promise<string[]> {
         return this.productNames.allTextContents();
@@ -61,9 +98,7 @@ export class InventoryPage {
         return this.productPrices.allTextContents();
     }
 
-    async sortBy(value: SortOption) {
-        await this.sortSelect.selectOption(value);
-    }
+    // Components
 
     product(name: string): InventoryItem {
         const root = this.page
@@ -73,16 +108,7 @@ export class InventoryPage {
         return new InventoryItem(root);
     }
 
-    get menuButton(): Locator {
-        return this.page.getByRole('button', {name: 'Open Menu',});
-    }
-
-    get logoutButton(): Locator {
-        return this.page.getByRole('button', {name: 'Logout',});
-    }
-
-    async logout(): Promise<void> {
-        await this.menuButton.click();
-        await this.logoutButton.click();
+    productAt(index: number): InventoryItem {
+        return new InventoryItem(this.productItems.nth(index));
     }
 }

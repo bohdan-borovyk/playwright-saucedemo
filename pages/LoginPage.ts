@@ -1,9 +1,10 @@
 import {type Page, type Locator} from '@playwright/test';
-import {BASE_URL} from '../utils/data.js';
 
 export class LoginPage {
     constructor(private readonly page: Page) {
     }
+
+    // Locators
 
     get logo(): Locator {
         return this.page.locator('.login_logo');
@@ -29,9 +30,13 @@ export class LoginPage {
         return this.page.getByRole('button', {name: 'Dismiss error'});
     }
 
+    // Navigation
+
     async open() {
         await this.page.goto('/');
     }
+
+    // Actions
 
     async fillUsername(value: string) {
         await this.username.fill(value);
@@ -41,18 +46,24 @@ export class LoginPage {
         await this.password.fill(value);
     }
 
-    async submit() {
+    async submitWithButton() {
         await this.loginButton.click();
+    }
+
+    async submitWithEnter(): Promise<void> {
+        await this.password.press('Enter');
     }
 
     async dismissError() {
         await this.dismissErrorButton.click();
     }
 
+    // Composite actions
+
     async login(username: string, password: string) {
         await this.open();
         await this.fillUsername(username);
         await this.fillPassword(password);
-        await this.submit();
+        await this.submitWithButton();
     }
 }
