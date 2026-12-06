@@ -4,6 +4,6 @@ import {SELECTORS} from "./selectors.js";
 
 export class CartItem extends ProductCard {
     get quantity(): Locator {
-        return this.root.locator(SELECTORS.itemQuantity);
+        return this.root.locator(SELECTORS.elements.itemQuantity);
     }
 }

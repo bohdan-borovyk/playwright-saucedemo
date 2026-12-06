@@ -13,11 +13,11 @@ export class ProductCard {
     }
 
     get name(): Locator {
-        return this.root.locator(SELECTORS.itemName);
+        return this.root.locator(SELECTORS.elements.itemName);
     }
 
     get price(): Locator {
-        return this.root.locator(SELECTORS.itemPrice);
+        return this.root.locator(SELECTORS.elements.itemPrice);
     }
 
     get description(): Locator {

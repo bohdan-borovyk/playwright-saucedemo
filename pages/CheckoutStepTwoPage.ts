@@ -29,7 +29,7 @@ export class CheckoutStepTwoPage {
 
     product(name: string): CartItem {
         const root = this.page
-            .locator(SELECTORS.item)
+            .locator(SELECTORS.elements.item)
             .filter({hasText: name});
 
         return new CartItem(root);

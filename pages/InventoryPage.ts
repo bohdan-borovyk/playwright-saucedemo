@@ -4,16 +4,29 @@ import {ProductCard} from "../components/ProductCard.js";
 import {type SortOption} from "../utils/data.js";
 
 class InventoryItem extends ProductCard {
+
+    // Locators
+
     get addToCartButton(): Locator {
-        return this.root.getByRole('button', {name: 'Add to cart'});
+        return this.root.getByRole('button', {name: SELECTORS.buttons.addToCart});
     }
 
     get removeButton(): Locator {
-        return this.root.getByRole('button', {name: 'Remove'});
+        return this.root.getByRole('button', {name: SELECTORS.buttons.remove});
     }
 
     get image(): Locator {
         return this.root.locator('img');
+    }
+
+    // Actions
+
+    async openByName() {
+        await this.name.click();
+    }
+
+    async openByImage() {
+        await this.image.click();
     }
 
     async addToCart() {
@@ -44,15 +57,15 @@ export class InventoryPage {
     }
 
     get productItems(): Locator {
-        return this.page.locator(SELECTORS.item);
+        return this.page.locator(SELECTORS.elements.item);
     }
 
     get productNames(): Locator {
-        return this.page.locator(SELECTORS.itemName);
+        return this.page.locator(SELECTORS.elements.itemName);
     }
 
     get productPrices(): Locator {
-        return this.page.locator(SELECTORS.itemPrice);
+        return this.page.locator(SELECTORS.elements.itemPrice);
     }
 
     get sortSelect(): Locator {
@@ -64,11 +77,11 @@ export class InventoryPage {
     }
 
     get menuButton(): Locator {
-        return this.page.getByRole('button', {name: 'Open Menu',});
+        return this.page.getByRole('button', {name: 'Open Menu'});
     }
 
     get logoutButton(): Locator {
-        return this.page.getByRole('button', {name: 'Logout',});
+        return this.page.getByRole('button', {name: 'Logout'});
     }
 
     // Navigation
@@ -102,7 +115,7 @@ export class InventoryPage {
 
     product(name: string): InventoryItem {
         const root = this.page
-            .locator(SELECTORS.item)
+            .locator(SELECTORS.elements.item)
             .filter({hasText: name});
 
         return new InventoryItem(root);
