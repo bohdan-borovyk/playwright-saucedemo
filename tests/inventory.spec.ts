@@ -1,6 +1,6 @@
 import {test, expect} from '../fixtures/fixtures.js';
 import {expectedProducts, SAUCE_PASSWORD} from '../utils/data.js';
-import {parsePrice} from '../utils/price.js';
+import {Sorter} from "../utils/Sorter.js";
 
 test.describe('Inventory for standard user', {tag: ['@regression']}, () => {
         test.beforeEach(async ({page, loginPage, inventoryPage}) => {
@@ -13,25 +13,10 @@ test.describe('Inventory for standard user', {tag: ['@regression']}, () => {
         )
         test('Scenario: Successfully add inventory item to cart',
             async ({inventoryPage}) => {
-                const product = inventoryPage.product('Sauce Labs Backpack');
+                const product = inventoryPage.getProductData('Sauce Labs Backpack');
                 await product.addToCart();
                 await expect(product.removeButton).toBeVisible();
                 await expect(inventoryPage.cartBadge).toHaveText('1');
-            });
-
-        test('Scenario: Successfully get all inventory items and sort them',
-            async ({inventoryPage}) => {
-                const names = await inventoryPage.getProductNames();
-                expect(names).toEqual([...names].sort());
-                const productsPricesBeforeSorting = await inventoryPage.getProductPrices();
-                await inventoryPage.sortBy('lohi');
-                const productPrices = productsPricesBeforeSorting.map(parsePrice)
-                const expectedPricesOrder = productPrices.sort((a, b) => a - b)
-                await expect.poll(async () => {
-                    const currentPrices = await inventoryPage.getProductPrices();
-
-                    return currentPrices.map(parsePrice);
-                }).toEqual(expectedPricesOrder);
             });
     }
 )
@@ -184,6 +169,48 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
 
                     await expect(inventoryPage.inventoryList).toBeVisible();
                 }
+            });
+    });
+
+    test.describe('Sorting', () => {
+        test('Products are sorted by name from A to Z',
+            async ({inventoryPage}) => {
+                await inventoryPage.sortBy('az');
+
+                const actualProducts = await inventoryPage.getProductsData();
+                const expected = Sorter.byNameAsc(expectedProducts);
+
+                expect(actualProducts).toEqual(expected);
+            });
+
+        test('Products are sorted by name from Z to A',
+            async ({inventoryPage}) => {
+                await inventoryPage.sortBy('za');
+
+                const actualProducts = await inventoryPage.getProductsData();
+                const expected = Sorter.byNameDesc(expectedProducts);
+
+                expect(actualProducts).toEqual(expected);
+            });
+
+        test('Products are sorted by price from low to high',
+            async ({inventoryPage}) => {
+                await inventoryPage.sortBy('lohi');
+
+                const actualProducts = await inventoryPage.getProductsData();
+                const expected = Sorter.byPriceAsc(expectedProducts);
+
+                expect(actualProducts).toEqual(expected);
+            });
+
+        test('Products are sorted by price from high to low',
+            async ({inventoryPage}) => {
+                await inventoryPage.sortBy('hilo');
+
+                const actualProducts = await inventoryPage.getProductsData();
+                const expected = Sorter.byPriceDesc(expectedProducts);
+
+                expect(actualProducts).toEqual(expected);
             });
     });
 

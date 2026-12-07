@@ -1,7 +1,8 @@
 import {type Page, type Locator} from '@playwright/test';
 import {SELECTORS} from "../components/selectors.js";
-import {ProductCard} from "../components/ProductCard.js";
+import {ProductCard, type ProductDetails} from "../components/ProductCard.js";
 import {type SortOption} from "../utils/data.js";
+import {parsePrice} from "../utils/price.js";
 
 class InventoryItem extends ProductCard {
 
@@ -113,12 +114,29 @@ export class InventoryPage {
 
     // Components
 
-    product(name: string): InventoryItem {
+    getProductData(name: string): InventoryItem {
         const root = this.page
             .locator(SELECTORS.elements.item)
             .filter({hasText: name});
 
         return new InventoryItem(root);
+    }
+
+    async getProductsData(): Promise<ProductDetails[]> {
+        const count = await this.productItems.count();
+        const products: ProductDetails[] = [];
+
+        for (let i = 0; i < count; i++) {
+            const item = this.productAt(i);
+
+            products.push({
+                name: await item.name.textContent() ?? '',
+                price: parsePrice(await item.price.textContent() ?? ''),
+                description: await item.description.textContent() ?? ''
+            });
+        }
+
+        return products;
     }
 
     productAt(index: number): InventoryItem {
