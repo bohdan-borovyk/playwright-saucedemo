@@ -33,6 +33,10 @@ class InventoryItem extends ProductCard {
     async addToCart() {
         await this.addToCartButton.click();
     }
+
+    async removeFromCart() {
+        await this.removeButton.click();
+    }
 }
 
 export class InventoryPage {
@@ -59,14 +63,6 @@ export class InventoryPage {
 
     get productItems(): Locator {
         return this.page.locator(SELECTORS.elements.item);
-    }
-
-    get productNames(): Locator {
-        return this.page.locator(SELECTORS.elements.itemName);
-    }
-
-    get productPrices(): Locator {
-        return this.page.locator(SELECTORS.elements.itemPrice);
     }
 
     get sortSelect(): Locator {
@@ -100,16 +96,6 @@ export class InventoryPage {
 
     async openCart() {
         await this.cartLink.click();
-    }
-
-    // Data queries
-
-    async getProductNames(): Promise<string[]> {
-        return this.productNames.allTextContents();
-    }
-
-    async getProductPrices(): Promise<string[]> {
-        return this.productPrices.allTextContents();
     }
 
     // Components

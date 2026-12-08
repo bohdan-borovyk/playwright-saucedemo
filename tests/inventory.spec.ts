@@ -2,25 +2,6 @@ import {test, expect} from '../fixtures/fixtures.js';
 import {expectedProducts, SAUCE_PASSWORD} from '../utils/data.js';
 import {Sorter} from "../utils/Sorter.js";
 
-test.describe('Inventory for standard user', {tag: ['@regression']}, () => {
-        test.beforeEach(async ({page, loginPage, inventoryPage}) => {
-                await loginPage.login('standard_user', SAUCE_PASSWORD);
-
-                await expect(page).toHaveURL(/inventory/);
-
-                await expect(inventoryPage.inventoryList).toBeVisible();
-            }
-        )
-        test('Scenario: Successfully add inventory item to cart',
-            async ({inventoryPage}) => {
-                const product = inventoryPage.getProductData('Sauce Labs Backpack');
-                await product.addToCart();
-                await expect(product.removeButton).toBeVisible();
-                await expect(inventoryPage.cartBadge).toHaveText('1');
-            });
-    }
-)
-
 test.describe('Inventory page', {tag: ['@regression']}, () => {
     test.beforeEach(async ({page, loginPage, inventoryPage}) => {
             await loginPage.login('standard_user', SAUCE_PASSWORD);
@@ -214,13 +195,67 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
             });
     });
 
+    test.describe('Cart', () => {
+        test('User can add multiple products to the cart',
+            async ({inventoryPage}) => {
+                for (let i = 0; i < expectedProducts.length; i++) {
+                    const product = inventoryPage.getProductData(expectedProducts[i]!.name);
+
+                    await product.addToCart();
+
+                    await expect(inventoryPage.cartBadge).toBeVisible();
+                    await expect(inventoryPage.cartBadge).toHaveText((i + 1).toString());
+                }
+            });
+
+        test('User can remove multiple products from the cart',
+            async ({inventoryPage}) => {
+                for (let i = 0; i < expectedProducts.length; i++) {
+                    const product = inventoryPage.getProductData(expectedProducts[i]!.name);
+
+                    await product.addToCart();
+                }
+
+                for (let i = 0; i < expectedProducts.length; i++) {
+                    const product = inventoryPage.getProductData(expectedProducts[i]!.name);
+
+                    await product.removeFromCart();
+
+                    if (expectedProducts.length != i + 1) {
+                        await expect(inventoryPage.cartBadge).toBeVisible();
+                        await expect(inventoryPage.cartBadge).toHaveText((expectedProducts.length - (i + 1)).toString());
+                    } else {
+                        await expect(inventoryPage.cartBadge).toBeHidden();
+                    }
+                }
+            });
+
+        test('Add to cart button changes to Remove after adding a product',
+            async ({inventoryPage}) => {
+                const product = inventoryPage.getProductData('Sauce Labs Backpack');
+
+                await product.addToCart();
+
+                await expect(product.addToCartButton).toBeHidden();
+                await expect(product.removeButton).toBeVisible();
+            });
+
+        test('Remove button changes to Add to cart after removing a product',
+            async ({inventoryPage}) => {
+                const product = inventoryPage.getProductData('Sauce Labs Backpack');
+
+                await product.addToCart();
+
+                await product.removeFromCart();
+
+                await expect(product.removeButton).toBeHidden();
+                await expect(product.addToCartButton).toBeVisible();
+            });
+    });
+
     test.describe('Visual regression', {tag: '@visual'}, () => {
         test('Inventory page visual regression',
             async ({page, loginPage, inventoryPage}) => {
-                await loginPage.login('standard_user', SAUCE_PASSWORD);
-                await expect(inventoryPage.inventoryList).toBeVisible();
-                await expect(page).toHaveURL(/inventory/)
-
                 await expect(page).toHaveScreenshot('inventory-page.png', {animations: 'disabled'});
             });
     });
