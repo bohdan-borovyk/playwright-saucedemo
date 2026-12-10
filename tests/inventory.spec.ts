@@ -13,9 +13,9 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
     )
     test.describe('UI', () => {
         test('Inventory page elements are visible and usable',
-            async ({inventoryPage}) => {
-                await expect(inventoryPage.logo).toBeVisible();
-                await expect(inventoryPage.logo).toHaveText('Swag Labs');
+            async ({header, inventoryPage}) => {
+                await expect(header.logo).toBeVisible();
+                await expect(header.logo).toHaveText('Swag Labs');
 
                 await expect(inventoryPage.title).toBeVisible();
                 await expect(inventoryPage.title).toHaveText('Products');
@@ -27,19 +27,20 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
                 await expect(inventoryPage.sortSelect).toBeEnabled();
                 await expect(inventoryPage.sortSelect).toHaveValue('az');
 
-                await expect(inventoryPage.cartLink).toBeVisible();
-                await expect(inventoryPage.cartLink).toBeEnabled();
+                await expect(header.cartLink).toBeVisible();
+                await expect(header.cartLink).toBeEnabled();
 
-                await expect(inventoryPage.menuButton).toBeVisible();
-                await expect(inventoryPage.menuButton).toBeEnabled();
+                await expect(header.menuButton).toBeVisible();
+                await expect(header.menuButton).toBeEnabled();
             });
 
+        // separate test suite for menu?
         test('Inventory page elements have correct attributes',
-            async ({inventoryPage}) => {
-                await expect(inventoryPage.cartLink).toHaveAttribute('role', 'button');
-                await expect(inventoryPage.cartLink).toHaveAttribute('aria-label', /\S+/);
+            async ({header}) => {
+                await expect(header.cartLink).toHaveAttribute('role', 'button');
+                await expect(header.cartLink).toHaveAttribute('aria-label', /\S+/);
 
-                await expect(inventoryPage.menuButton).toHaveAttribute('type', 'button');
+                await expect(header.menuButton).toHaveAttribute('type', 'button');
             });
 
         test('Product cards contain required information',
@@ -197,19 +198,19 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
 
     test.describe('Cart', () => {
         test('User can add multiple products to the cart',
-            async ({inventoryPage}) => {
+            async ({header, inventoryPage}) => {
                 for (let i = 0; i < expectedProducts.length; i++) {
                     const product = inventoryPage.getProductData(expectedProducts[i]!.name);
 
                     await product.addToCart();
 
-                    await expect(inventoryPage.cartBadge).toBeVisible();
-                    await expect(inventoryPage.cartBadge).toHaveText((i + 1).toString());
+                    await expect(header.cartBadge).toBeVisible();
+                    await expect(header.cartBadge).toHaveText((i + 1).toString());
                 }
             });
 
         test('User can remove multiple products from the cart',
-            async ({inventoryPage}) => {
+            async ({header, inventoryPage}) => {
                 for (let i = 0; i < expectedProducts.length; i++) {
                     const product = inventoryPage.getProductData(expectedProducts[i]!.name);
 
@@ -222,10 +223,10 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
                     await product.removeFromCart();
 
                     if (expectedProducts.length != i + 1) {
-                        await expect(inventoryPage.cartBadge).toBeVisible();
-                        await expect(inventoryPage.cartBadge).toHaveText((expectedProducts.length - (i + 1)).toString());
+                        await expect(header.cartBadge).toBeVisible();
+                        await expect(header.cartBadge).toHaveText((expectedProducts.length - (i + 1)).toString());
                     } else {
-                        await expect(inventoryPage.cartBadge).toBeHidden();
+                        await expect(header.cartBadge).toBeHidden();
                     }
                 }
             });
@@ -255,7 +256,7 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
 
     test.describe('Visual regression', {tag: '@visual'}, () => {
         test('Inventory page visual regression',
-            async ({page, loginPage, inventoryPage}) => {
+            async ({page}) => {
                 await expect(page).toHaveScreenshot('inventory-page.png', {animations: 'disabled'});
             });
     });

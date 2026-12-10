@@ -7,6 +7,7 @@ import {CartPage} from "../pages/CartPage.js";
 import {CheckoutStepOnePage} from "../pages/CheckoutStepOnePage.js";
 import {CheckoutStepTwoPage} from "../pages/CheckoutStepTwoPage.js";
 import {CheckoutCompletePage} from "../pages/CheckoutCompletePage.js";
+import {Header} from "../components/Header.js";
 
 type PageFixtures = {
     loginPage: LoginPage,
@@ -15,7 +16,8 @@ type PageFixtures = {
     cartPage: CartPage,
     checkoutStepOnePage: CheckoutStepOnePage,
     checkoutStepTwoPage: CheckoutStepTwoPage,
-    checkoutCompletePage: CheckoutCompletePage
+    checkoutCompletePage: CheckoutCompletePage,
+    header: Header
 }
 
 export const test = base.extend<PageFixtures>({
@@ -40,6 +42,9 @@ export const test = base.extend<PageFixtures>({
     checkoutCompletePage: async ({page}, use) => {
         await use(new CheckoutCompletePage(page));
     },
+    header: async ({page}, use) => {
+        await use(new Header(page));
+    }
 });
 
 export { expect } from '@playwright/test';

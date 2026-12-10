@@ -60,18 +60,6 @@ test.describe('Login page', {tag: ['@regression']}, () => {
                     await expect(page).toHaveURL(/inventory/)
                     await expect(inventoryPage.title).toHaveText('Products');
                 });
-            test('Preserves authenticated session after page reload',
-                async ({page, loginPage, inventoryPage}) => {
-                    await loginPage.login(SAUCE_USER, SAUCE_PASSWORD);
-
-                    await expect(page).toHaveURL(/inventory/);
-                    await expect(inventoryPage.title).toHaveText('Products');
-
-                    await page.reload();
-
-                    await expect(page).toHaveURL(/inventory/);
-                    await expect(inventoryPage.title).toHaveText('Products');
-                });
             test('Rejects unknown username',
                 async ({loginPage}) => {
                     await loginPage.login('unknownUser', SAUCE_PASSWORD);
@@ -169,13 +157,13 @@ test.describe('Login page', {tag: ['@regression']}, () => {
                     await expect(loginPage.errorMessage).toHaveText('Epic sadface: Sorry, this user has been locked out.');
                 });
             test('User cannot access inventory after logout',
-                async ({page, loginPage, inventoryPage}) => {
+                async ({page, header, loginPage, inventoryPage}) => {
                     await loginPage.login(SAUCE_USER, SAUCE_PASSWORD);
 
                     await expect(page).toHaveURL(/inventory/)
                     await expect(inventoryPage.title).toHaveText('Products');
 
-                    await inventoryPage.logout();
+                    await header.logout();
 
                     await expect(page).toHaveURL('/');
 

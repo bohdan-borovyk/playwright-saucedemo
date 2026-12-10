@@ -45,20 +45,12 @@ export class InventoryPage {
 
     // Locators
 
-    get logo(): Locator {
-        return this.page.locator('.app_logo');
-    }
-
     get inventoryList(): Locator {
         return this.page.locator('[data-test="inventory-list"]');
     }
 
     get title(): Locator {
         return this.page.locator('[data-test="title"]');
-    }
-
-    get cartBadge(): Locator {
-        return this.page.locator('[data-test="shopping-cart-badge"]');
     }
 
     get productItems(): Locator {
@@ -69,33 +61,10 @@ export class InventoryPage {
         return this.page.locator('[data-test="product-sort-container"]');
     }
 
-    get cartLink(): Locator {
-        return this.page.locator('[data-test="shopping-cart-link"]');
-    }
-
-    get menuButton(): Locator {
-        return this.page.getByRole('button', {name: 'Open Menu'});
-    }
-
-    get logoutButton(): Locator {
-        return this.page.getByRole('button', {name: 'Logout'});
-    }
-
-    // Navigation
+    // Actions
 
     async sortBy(value: SortOption) {
         await this.sortSelect.selectOption(value);
-    }
-
-    async logout(): Promise<void> {
-        await this.menuButton.click();
-        await this.logoutButton.click();
-    }
-
-    // Actions
-
-    async openCart() {
-        await this.cartLink.click();
     }
 
     // Components

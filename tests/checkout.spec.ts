@@ -12,12 +12,12 @@ test.describe('Checkout for standard user', {tag: ['@regression']}, () => {
         )
 
         test('Scenario: Successfully make an order',
-            async ({page, inventoryPage, cartPage, checkoutStepOnePage, checkoutStepTwoPage, checkoutCompletePage}) => {
+            async ({page, header, inventoryPage, cartPage, checkoutStepOnePage, checkoutStepTwoPage, checkoutCompletePage}) => {
                 const productName = 'Sauce Labs Backpack';
                 const product = inventoryPage.getProductData(productName);
                 const productDetailsBeforeOrder: ProductDetails = await inventoryPage.getProductData(productName).getDetails();
                 await product.addToCart();
-                await inventoryPage.openCart();
+                await header.openCart();
 
                 await expect(page).toHaveURL(/cart/);
                 expect(await cartPage.product(productName).getDetails()).toEqual(productDetailsBeforeOrder)

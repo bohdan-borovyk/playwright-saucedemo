@@ -10,6 +10,10 @@ export class CartPage {
         return this.page.locator('[data-test="checkout"]');
     }
 
+    get title(): Locator {
+        return this.page.locator('[data-test="title"]');
+    }
+
     async goToCheckout() {
         await this.checkoutButton.click();
     }
