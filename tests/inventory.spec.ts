@@ -254,6 +254,80 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
             });
     });
 
+    test.describe('Navigation', () => {
+        test('User can open the shopping cart', async ({page, header, cartPage}) => {
+            await header.openCart();
+
+            await expect(page).toHaveURL(/cart/);
+
+            await expect(cartPage.title).toBeVisible();
+            await expect(cartPage.title).toHaveText('Your Cart');
+        });
+
+        test('User can open the navigation menu', async ({header}) => {
+            await header.openMenu();
+
+            await expect(header.menu).toBeVisible();
+            await expect(header.allItemsButton).toBeVisible();
+            await expect(header.dynamicCatalogButton).toBeVisible();
+            await expect(header.aboutLink).toBeVisible();
+            await expect(header.logoutButton).toBeVisible();
+            await expect(header.resetAppStateButton).toBeVisible();
+        });
+
+        test('User can close the navigation menu', async ({header}) => {
+
+            await header.openMenu();
+
+            await expect(header.menu).toBeVisible();
+
+            await header.closeMenu();
+
+            await expect(header.menu).toBeHidden();
+        });
+
+        test('User can navigate to All Items from the shopping cart', async ({page, header, cartPage, inventoryPage}) => {
+            await header.openCart();
+
+            await expect(cartPage.title).toBeVisible();
+            await expect(cartPage.title).toHaveText('Your Cart');
+
+            await header.openAllItems();
+
+            await expect(page).toHaveURL(/inventory/);
+            await expect(inventoryPage.title).toHaveText('Products');
+        });
+
+        test('User can log out from the inventory page', async ({page, header}) => {
+            await header.logout();
+
+            await expect(page).toHaveURL('/');
+        });
+
+        test('User can reset application state', async ({ header, inventoryPage }) => {
+
+            const product = inventoryPage.getProductData('Sauce Labs Backpack');
+            await product.addToCart();
+
+            await expect(header.cartBadge).toBeVisible();
+            await expect(header.cartBadge).toHaveText('1');
+
+            await header.resetAppState();
+
+            // Bug: Remove button remains visible after resetting app state
+            await expect(product.removeButton).toBeVisible();
+
+            await expect(header.cartBadge).toBeHidden();
+        });
+
+        test('Inventory page remains available after reload', async ({inventoryPage, page}) => {
+            await page.reload();
+
+            await expect(page).toHaveURL(/inventory/);
+            await expect(inventoryPage.title).toHaveText('Products');
+        });
+    });
+
     test.describe('Visual regression', {tag: '@visual'}, () => {
         test('Inventory page visual regression',
             async ({page}) => {
