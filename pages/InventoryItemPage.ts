@@ -34,4 +34,9 @@ export class InventoryItemPage extends ProductCard {
     async addToCart() {
         await this.addToCartButton.click();
     }
+
+    async removeFromCart() {
+        await this.removeButton.click();
+    }
+
 }
