@@ -42,18 +42,19 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
 
                 await expect(header.menuButton).toHaveAttribute('type', 'button');
             });
+    });
 
-        test('Product cards contain required information',
-            async ({inventoryPage}) => {
-                const productCount = await inventoryPage.productItems.count();
-
-                for (let index = 0; index < productCount; index++) {
+    test.describe('Product cards', () => {
+        for (const [index, expectedProduct] of expectedProducts.entries()) {
+            test(`Product "${expectedProduct.name}" contains required information`,
+                async ({inventoryPage}) => {
                     const product = inventoryPage.productAt(index);
 
                     await expect(product.name).toBeVisible();
                     await expect(product.description).toBeVisible();
                     await expect(product.price).toBeVisible();
-                    expect(await inventoryPage.productAt(index).getDetails()).toEqual(expectedProducts[index]);
+
+                    expect(await product.getDetails()).toEqual(expectedProduct);
 
                     await expect(product.image).toBeVisible();
                     await expect(product.image).toHaveJSProperty('complete', true);
@@ -63,22 +64,18 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
                     await expect(product.addToCartButton).toBeVisible();
                     await expect(product.addToCartButton).toBeEnabled();
                     await expect(product.addToCartButton).toHaveText('Add to cart');
-                }
-            });
+                });
 
-        test('Product cards have correct attributes',
-            async ({inventoryPage}) => {
-                const productCount = await inventoryPage.productItems.count();
-
-                for (let index = 0; index < productCount; index++) {
+            test(`Product "${expectedProduct.name}" has correct attributes`,
+                async ({inventoryPage}) => {
                     const product = inventoryPage.productAt(index);
 
                     await expect(product.image).toHaveAttribute('alt', /\S+/);
                     await expect(product.image).toHaveAttribute('src', /\S+/);
 
                     await expect(product.addToCartButton).toHaveRole('button');
-                }
-            });
+                });
+        }
     });
 
     test.describe('Sorting', () => {

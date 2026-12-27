@@ -8,16 +8,16 @@ test.describe('Inventory item page', {tag: ['@regression']}, () => {
             await expect(page).toHaveURL(/inventory/);
 
             await expect(inventoryPage.inventoryList).toBeVisible();
-
-            const product = inventoryPage.getProductData('Sauce Labs Backpack');
-            await product.openByName();
         }
     )
     test.describe('UI', () => {
-        test('Inventory item page elements are visible and usable',
+        test.beforeEach(async ({inventoryPage}) => {
+            await inventoryPage.getProductData('Sauce Labs Backpack').openByName();
+        });
+
+        test('Header elements are visible and usable',
             {tag: ['@smoke']},
-            async ({header, inventoryItemPage}) => {
-                // Header
+            async ({header}) => {
                 await expect(header.logo).toBeVisible();
                 await expect(header.logo).toHaveText('Swag Labs');
 
@@ -26,46 +26,63 @@ test.describe('Inventory item page', {tag: ['@regression']}, () => {
 
                 await expect(header.menuButton).toBeVisible();
                 await expect(header.menuButton).toBeEnabled();
-
-                // Inventory item
-                await expect(inventoryItemPage.name).toBeVisible();
-                await expect(inventoryItemPage.description).toBeVisible();
-                await expect(inventoryItemPage.price).toBeVisible();
-                expect(await inventoryItemPage.getDetails()).toEqual(expectedProducts[0]);
-
-                // Product image
-                await expect(inventoryItemPage.image).toBeVisible();
-                await expect(inventoryItemPage.image).toHaveJSProperty('complete', true);
-                await expect(inventoryItemPage.image).not.toHaveJSProperty('naturalWidth', 0);
-                await expect(inventoryItemPage.image).not.toHaveJSProperty('naturalHeight', 0);
-
-                // Actions
-                await expect(inventoryItemPage.backToProductsButton).toBeVisible();
-                await expect(inventoryItemPage.backToProductsButton).toBeEnabled();
-
-                await expect(inventoryItemPage.addToCartButton).toBeVisible();
-                await expect(inventoryItemPage.addToCartButton).toBeEnabled();
-                await expect(inventoryItemPage.addToCartButton).toHaveText('Add to cart');
             });
 
-        test('Inventory item page elements have correct attributes',
+        test('Header elements have correct attributes',
             async ({header}) => {
                 await expect(header.cartLink).toHaveAttribute('role', 'button');
                 await expect(header.cartLink).toHaveAttribute('aria-label', /\S+/);
 
                 await expect(header.menuButton).toHaveAttribute('type', 'button');
             });
+    });
 
-        test('Product card have correct attributes',
-            async ({inventoryItemPage}) => {
-                await expect(inventoryItemPage.image).toHaveAttribute('alt', /\S+/);
-                await expect(inventoryItemPage.image).toHaveAttribute('src', /\S+/);
+    test.describe('Product cards', () => {
+        for (const [index, expectedProduct] of expectedProducts.entries()) {
+            test(`Product "${expectedProduct.name}" is displayed correctly`,
+                async ({inventoryPage, inventoryItemPage}) => {
+                    const product = inventoryPage.productAt(index);
 
-                await expect(inventoryItemPage.addToCartButton).toHaveRole('button');
-            });
+                    await product.openByName();
+
+                    await expect(inventoryItemPage.name).toBeVisible();
+                    await expect(inventoryItemPage.description).toBeVisible();
+                    await expect(inventoryItemPage.price).toBeVisible();
+
+                    expect(await inventoryItemPage.getDetails()).toEqual(expectedProduct);
+
+                    await expect(inventoryItemPage.image).toBeVisible();
+                    await expect(inventoryItemPage.image).toHaveJSProperty('complete', true);
+                    await expect(inventoryItemPage.image).not.toHaveJSProperty('naturalWidth', 0);
+                    await expect(inventoryItemPage.image).not.toHaveJSProperty('naturalHeight', 0);
+
+                    await expect(inventoryItemPage.addToCartButton).toBeVisible();
+                    await expect(inventoryItemPage.addToCartButton).toBeEnabled()
+                    await expect(inventoryItemPage.addToCartButton).toHaveText('Add to cart');
+
+                    await expect(inventoryItemPage.backToProductsButton).toBeVisible();
+                    await expect(inventoryItemPage.backToProductsButton).toBeEnabled();
+                });
+
+            test(`Product "${expectedProduct.name}" image and buttons have correct attributes`,
+                async ({inventoryPage, inventoryItemPage}) => {
+                    const product = inventoryPage.productAt(index);
+
+                    await product.openByName();
+
+                    await expect(inventoryItemPage.image).toHaveAttribute('alt', /\S+/);
+                    await expect(inventoryItemPage.image).toHaveAttribute('src', /\S+/);
+
+                    await expect(inventoryItemPage.addToCartButton).toHaveRole('button');
+                });
+        }
     });
 
     test.describe('Cart', () => {
+        test.beforeEach(async ({inventoryPage}) => {
+            await inventoryPage.getProductData('Sauce Labs Backpack').openByName();
+        });
+
         test('User can add product to the cart',
             async ({header, inventoryItemPage}) => {
                 await inventoryItemPage.addToCart();
@@ -103,6 +120,10 @@ test.describe('Inventory item page', {tag: ['@regression']}, () => {
     });
 
     test.describe('Visual regression', {tag: '@visual'}, () => {
+        test.beforeEach(async ({inventoryPage}) => {
+            await inventoryPage.getProductData('Sauce Labs Backpack').openByName();
+        });
+
         test('Inventory item page visual regression',
             async ({page}) => {
                 await expect(page).toHaveScreenshot('inventory-item-page.png', {animations: 'disabled'});
