@@ -2,5 +2,9 @@ node_modules/
 .env
 playwright-report/
 test-results/
+screenshots/
+.kilo/
 .DS_Store
 .idea/
+# Local-only visual baselines (CI uses linux snapshots)
+tests/**/*-snapshots/*-darwin.png

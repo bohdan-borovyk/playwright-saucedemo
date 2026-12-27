@@ -1,5 +1,5 @@
 import {test, expect} from '../fixtures/fixtures.js';
-import {SAUCE_USER, SAUCE_PASSWORD} from '../utils/data.js';
+import {SAUCE_USER, SAUCE_PASSWORD, ACCEPTED_USERNAMES} from '../utils/data.js';
 
 test.describe('Login page', {tag: ['@regression']}, () => {
         test.describe('UI', () => {
@@ -38,6 +38,64 @@ test.describe('Login page', {tag: ['@regression']}, () => {
                     await expect(loginPage.password).toHaveAttribute('placeholder', 'Password')
 
                     await expect(loginPage.loginButton).toHaveAttribute('type', 'submit')
+
+                    // KNOWN BUG: the login form has no autocomplete attributes,
+                    // so browsers/password managers cannot autofill credentials.
+                    // Expected values would be 'username' and 'current-password'
+                    // (see WCAG 1.3.5 Identify Input Purpose).
+                    await expect(loginPage.username).not.toHaveAttribute('autocomplete');
+                    await expect(loginPage.password).not.toHaveAttribute('autocomplete');
+                });
+            test('Footer lists all accepted usernames and password',
+                async ({loginPage, footer}) => {
+                    await loginPage.open();
+
+                    await expect(footer.usernamesHeading).toBeVisible();
+                    await expect(footer.passwordHeading).toBeVisible();
+
+                    await footer.expectUsernames(ACCEPTED_USERNAMES);
+                    await footer.expectPassword(SAUCE_PASSWORD);
+                });
+            test('Login page loads without unexpected console errors',
+                async ({page, loginPage}) => {
+                    const consoleErrors: string[] = [];
+                    page.on('console', msg => {
+                        if (msg.type() === 'error') {
+                            consoleErrors.push(msg.text());
+                        }
+                    });
+                    page.on('pageerror', err => consoleErrors.push(err.message));
+
+                    await loginPage.open();
+                    // Wait for the login form to render: app-level console errors arrive
+                    // with the initial page render; third-party noise is filtered below.
+                    await expect(loginPage.logo).toBeVisible();
+
+                    // KNOWN BUGS:
+                    // - "Permissions policy violation: unload is not allowed"
+                    // - two "401 (Unauthorized)" failed resource loads
+                    const knownErrors = [
+                        /Permissions policy violation: unload/,
+                        /Failed to load resource: the server responded with a status of 401/,
+                    ];
+                    const unexpectedErrors = consoleErrors.filter(
+                        error => !knownErrors.some(known => known.test(error))
+                    );
+
+                    expect(unexpectedErrors).toEqual([]);
+                });
+            test('Tab moves focus through the login form in order',
+                async ({page, loginPage}) => {
+                    await loginPage.open();
+
+                    await page.locator('body').press('Tab');
+                    await expect(loginPage.username).toBeFocused();
+
+                    await page.keyboard.press('Tab');
+                    await expect(loginPage.password).toBeFocused();
+
+                    await page.keyboard.press('Tab');
+                    await expect(loginPage.loginButton).toBeFocused();
                 });
         });
         test.describe('Authentication', () => {
@@ -127,6 +185,30 @@ test.describe('Login page', {tag: ['@regression']}, () => {
                     await expect(loginPage.errorMessage).toBeVisible();
                     await expect(loginPage.errorMessage).toHaveText('Epic sadface: Username is required');
                 });
+            test('Rejects login with whitespace-only username',
+                async ({loginPage}) => {
+                    await loginPage.open();
+
+                    await loginPage.fillUsername('   ');
+                    await loginPage.fillPassword(SAUCE_PASSWORD);
+
+                    await loginPage.submitWithButton();
+
+                    await expect(loginPage.errorMessage).toBeVisible();
+                    await expect(loginPage.errorMessage).toHaveText('Epic sadface: Username and password do not match any user in this service');
+                });
+            test('Rejects login with whitespace-only password',
+                async ({loginPage}) => {
+                    await loginPage.open();
+
+                    await loginPage.fillUsername(SAUCE_USER);
+                    await loginPage.fillPassword('   ');
+
+                    await loginPage.submitWithButton();
+
+                    await expect(loginPage.errorMessage).toBeVisible();
+                    await expect(loginPage.errorMessage).toHaveText('Epic sadface: Username and password do not match any user in this service');
+                });
             test('Handles non-standard username input',
                 async ({loginPage, page,}) => {
                     const longUsername = 'a'.repeat(500);
@@ -146,6 +228,16 @@ test.describe('Login page', {tag: ['@regression']}, () => {
                     await loginPage.dismissError();
 
                     await expect(loginPage.errorMessage).toBeHidden();
+                });
+            test('Marks both fields with error styling on failed login',
+                async ({loginPage}) => {
+                    await loginPage.open();
+
+                    await loginPage.submitWithButton();
+
+                    await expect(loginPage.errorMessage).toBeVisible();
+                    await expect(loginPage.username).toHaveClass(/error/);
+                    await expect(loginPage.password).toHaveClass(/error/);
                 });
         });
         test.describe('Access control', () => {

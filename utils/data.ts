@@ -6,6 +6,15 @@ export type SortOption = 'az' | 'za' | 'lohi' | 'hilo';
 export const SAUCE_USER = requireEnvVar('SAUCE_USER');
 export const SAUCE_PASSWORD = requireEnvVar('SAUCE_PASSWORD');
 
+export const ACCEPTED_USERNAMES = [
+    'standard_user',
+    'locked_out_user',
+    'problem_user',
+    'performance_glitch_user',
+    'error_user',
+    'visual_user',
+];
+
 export interface CheckoutData {
     firstName: string,
     lastName: string,

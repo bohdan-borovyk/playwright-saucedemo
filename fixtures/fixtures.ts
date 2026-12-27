@@ -8,6 +8,7 @@ import {CheckoutStepOnePage} from "../pages/CheckoutStepOnePage.js";
 import {CheckoutStepTwoPage} from "../pages/CheckoutStepTwoPage.js";
 import {CheckoutCompletePage} from "../pages/CheckoutCompletePage.js";
 import {Header} from "../components/Header.js";
+import {Footer} from "../components/Footer.js";
 
 type PageFixtures = {
     loginPage: LoginPage,
@@ -17,7 +18,8 @@ type PageFixtures = {
     checkoutStepOnePage: CheckoutStepOnePage,
     checkoutStepTwoPage: CheckoutStepTwoPage,
     checkoutCompletePage: CheckoutCompletePage,
-    header: Header
+    header: Header,
+    footer: Footer
 }
 
 export const test = base.extend<PageFixtures>({
@@ -44,6 +46,9 @@ export const test = base.extend<PageFixtures>({
     },
     header: async ({page}, use) => {
         await use(new Header(page));
+    },
+    footer: async ({page}, use) => {
+        await use(new Footer(page));
     }
 });
 
