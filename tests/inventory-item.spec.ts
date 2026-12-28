@@ -1,9 +1,9 @@
 import {test, expect} from '../fixtures/fixtures.js';
-import {expectedProducts, SAUCE_PASSWORD} from '../utils/data.js';
+import {expectedProducts, SAUCE_USER, SAUCE_PASSWORD} from '../utils/data.js';
 
 test.describe('Inventory item page', {tag: ['@regression']}, () => {
     test.beforeEach(async ({page, loginPage, inventoryPage}) => {
-            await loginPage.login('standard_user', SAUCE_PASSWORD);
+            await loginPage.login(SAUCE_USER, SAUCE_PASSWORD);
 
             await expect(page).toHaveURL(/inventory/);
 

@@ -1,10 +1,10 @@
 import {test, expect} from '../fixtures/fixtures.js';
-import {expectedProducts, SAUCE_PASSWORD} from '../utils/data.js';
+import {expectedProducts, SAUCE_USER, SAUCE_PASSWORD} from '../utils/data.js';
 import {Sorter} from "../utils/Sorter.js";
 
 test.describe('Inventory page', {tag: ['@regression']}, () => {
     test.beforeEach(async ({page, loginPage, inventoryPage}) => {
-            await loginPage.login('standard_user', SAUCE_PASSWORD);
+            await loginPage.login(SAUCE_USER, SAUCE_PASSWORD);
 
             await expect(page).toHaveURL(/inventory/);
 
@@ -76,6 +76,26 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
                     await expect(product.addToCartButton).toHaveRole('button');
                 });
         }
+
+        test('Product details page opens by clicking the product name',
+            async ({page, inventoryPage, inventoryItemPage}) => {
+                const product = inventoryPage.getProductData('Sauce Labs Backpack');
+
+                await product.openByName();
+
+                await expect(page).toHaveURL(/inventory-item\.html/);
+                await expect(inventoryItemPage.name).toHaveText('Sauce Labs Backpack');
+            });
+
+        test('Product details page opens by clicking the product image',
+            async ({page, inventoryPage, inventoryItemPage}) => {
+                const product = inventoryPage.getProductData('Sauce Labs Backpack');
+
+                await product.openByImage();
+
+                await expect(page).toHaveURL(/inventory-item\.html/);
+                await expect(inventoryItemPage.name).toHaveText('Sauce Labs Backpack');
+            });
     });
 
     test.describe('Sorting', () => {
@@ -118,13 +138,57 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
 
                 expect(actualProducts).toEqual(expected);
             });
+
+        test('Sorting persists after adding a product to the cart',
+            async ({inventoryPage}) => {
+                await inventoryPage.sortBy('lohi');
+
+                const product = inventoryPage.getProductData('Sauce Labs Onesie');
+
+                await product.addToCart();
+
+                const actualProducts = await inventoryPage.getProductsData();
+                const expected = Sorter.byPriceAsc(expectedProducts);
+
+                expect(actualProducts).toEqual(expected);
+            });
+
+        test('Sort selection resets to default after reload',
+            async ({inventoryPage, page}) => {
+                await inventoryPage.sortBy('za');
+
+                await expect(inventoryPage.sortSelect).toHaveValue('za');
+
+                await page.reload();
+
+                // Known behavior: the site does not persist the sort selection
+                // across reloads and resets the dropdown to the default 'az' option.
+                await expect(inventoryPage.sortSelect).toHaveValue('az');
+
+                const actualProducts = await inventoryPage.getProductsData();
+                const expected = Sorter.byNameAsc(expectedProducts);
+
+                expect(actualProducts).toEqual(expected);
+            });
     });
 
     test.describe('Cart', () => {
+        test('Cart badge is hidden initially and appears after adding a product',
+            async ({header, inventoryPage}) => {
+                await expect(header.cartBadge).toBeHidden();
+
+                const product = inventoryPage.getProductData('Sauce Labs Backpack');
+
+                await product.addToCart();
+
+                await expect(header.cartBadge).toBeVisible();
+                await expect(header.cartBadge).toHaveText('1');
+            });
+
         test('User can add multiple products to the cart',
             async ({header, inventoryPage}) => {
-                for (let i = 0; i < expectedProducts.length; i++) {
-                    const product = inventoryPage.getProductData(expectedProducts[i]!.name);
+                for (const [i, expectedProduct] of expectedProducts.entries()) {
+                    const product = inventoryPage.getProductData(expectedProduct.name);
 
                     await product.addToCart();
 
@@ -135,18 +199,18 @@ test.describe('Inventory page', {tag: ['@regression']}, () => {
 
         test('User can remove multiple products from the cart',
             async ({header, inventoryPage}) => {
-                for (let i = 0; i < expectedProducts.length; i++) {
-                    const product = inventoryPage.getProductData(expectedProducts[i]!.name);
+                for (const expectedProduct of expectedProducts) {
+                    const product = inventoryPage.getProductData(expectedProduct.name);
 
                     await product.addToCart();
                 }
 
-                for (let i = 0; i < expectedProducts.length; i++) {
-                    const product = inventoryPage.getProductData(expectedProducts[i]!.name);
+                for (const [i, expectedProduct] of expectedProducts.entries()) {
+                    const product = inventoryPage.getProductData(expectedProduct.name);
 
                     await product.removeFromCart();
 
-                    if (expectedProducts.length != i + 1) {
+                    if (expectedProducts.length !== i + 1) {
                         await expect(header.cartBadge).toBeVisible();
                         await expect(header.cartBadge).toHaveText((expectedProducts.length - (i + 1)).toString());
                     } else {

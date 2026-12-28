@@ -26,9 +26,9 @@ export class ProductCard {
 
     async getDetails(): Promise<ProductDetails> {
         return {
-            name: await this.name.innerText(),
-            price: parsePrice(await this.price.innerText()),
-            description: await this.description.innerText()
+            name: await this.name.textContent() ?? '',
+            price: parsePrice(await this.price.textContent() ?? ''),
+            description: await this.description.textContent() ?? ''
         };
     }
 }
